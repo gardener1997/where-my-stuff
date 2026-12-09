@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useItem, useDeleteItem } from "@/hooks/useItems";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useHistoryBack } from "@/hooks/useHistoryBack";
 import { Skeleton, SkeletonText } from "@/components/ui/Skeleton";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { MarkdownText } from "@/components/ui/MarkdownText";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/items/$id/")({
 function ItemDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
+  const historyBack = useHistoryBack();
   const { data, isLoading } = useItem(id);
   const deleteItem = useDeleteItem();
   const { confirm, dialog } = useConfirm();
@@ -62,13 +64,21 @@ function ItemDetailPage() {
     }
   };
 
+  const handleBack = () => {
+    // Return to wherever the user came from (e.g. search results with the
+    // query and page intact); fall back to the item list on direct visits.
+    if (!historyBack()) {
+      navigate({ to: "/items", search: { page: 1 } });
+    }
+  };
+
   return (
     <div className="page max-w-4xl">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <Link to="/items" search={{ page: 1 }} className="btn btn-quiet px-2 py-2" aria-label="返回物品列表">
+        <button onClick={handleBack} className="btn btn-quiet px-2 py-2" aria-label="返回上一页">
           <ArrowLeft size={18} />
-        </Link>
+        </button>
         <h2 className="min-w-0 flex-1 truncate font-display text-2xl leading-tight text-ink sm:text-3xl">
           {item.name}
         </h2>

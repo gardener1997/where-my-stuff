@@ -4,6 +4,7 @@ import { useItem, useUpdateItem } from "@/hooks/useItems";
 import { useTags, useCreateTag } from "@/hooks/useTags";
 import { useCategoryTree } from "@/hooks/useCategories";
 import { useContainerTree } from "@/hooks/useContainers";
+import { useHistoryBack } from "@/hooks/useHistoryBack";
 import { api } from "@/lib/api";
 import { flattenTree } from "@/lib/utils";
 import { Select } from "@/components/ui/Select";
@@ -27,6 +28,7 @@ const SOURCE_TYPES = [
 function EditItemPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
+  const historyBack = useHistoryBack();
   const { data, isLoading } = useItem(id);
   const updateItem = useUpdateItem();
   const { data: tags } = useTags();
@@ -98,6 +100,15 @@ function EditItemPage() {
     setNewTagName("");
   };
 
+  const backToItem = () => {
+    // Return to the detail entry we came from, keeping the history stack
+    // intact (e.g. search results → detail → edit → detail), so the detail
+    // page's back button still returns to the search results.
+    if (!historyBack()) {
+      navigate({ to: "/items/$id", params: { id } });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
@@ -123,7 +134,7 @@ function EditItemPage() {
       await api.uploadItemImage(id, file);
     }
 
-    navigate({ to: "/items/$id", params: { id } });
+    backToItem();
   };
 
   const handleDeleteImage = async (imageId: string) => {
@@ -145,7 +156,7 @@ function EditItemPage() {
     <div className="page max-w-4xl">
       <header className="mb-6 flex items-center gap-3">
         <button
-          onClick={() => navigate({ to: "/items/$id", params: { id } })}
+          onClick={backToItem}
           className="btn btn-quiet px-2 py-2"
           aria-label="返回物品详情"
         >
@@ -323,7 +334,7 @@ function EditItemPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate({ to: "/items/$id", params: { id } })}
+            onClick={backToItem}
             className="btn btn-ghost px-5"
           >
             <X size={16} />
